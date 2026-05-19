@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇷🇺 Тренажёр русского языка | СибГИУ</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 25%, #FFE66D 50%, #FF6B6B 75%, #4ECDC4 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="15" cy="15" r="3" fill="white" opacity="0.6"/><circle cx="180" cy="40" r="4" fill="white" opacity="0.5"/><circle cx="50" cy="170" r="5" fill="white" opacity="0.7"/><circle cx="120" cy="190" r="3" fill="white" opacity="0.6"/><circle cx="90" cy="30" r="4" fill="white" opacity="0.5"/><circle cx="160" cy="150" r="6" fill="white" opacity="0.4"/></svg>');
+            background-repeat: repeat;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+        .header { text-align: center; margin-bottom: 35px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        .header h1 { font-size: 48px; background: linear-gradient(135deg, #FFF9C4, #FFE0B5, #FFB74D); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 15px; }
+        .header p { color: white; font-size: 20px; background: rgba(0,0,0,0.25); display: inline-block; padding: 12px 28px; border-radius: 60px; backdrop-filter: blur(8px); }
+        .header .uz-tagline { font-size: 14px; color: rgba(255,255,255,0.85); margin-top: 8px; font-style: italic; background: rgba(0,0,0,0.2); display: inline-block; padding: 5px 15px; border-radius: 30px; }
+        
+        .theory-section { background: rgba(255,255,255,0.96); border-radius: 28px; padding: 30px; margin-bottom: 30px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); max-height: 70vh; overflow-y: auto; }
+        .theory-section::-webkit-scrollbar { width: 8px; }
+        .theory-section::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .theory-section::-webkit-scrollbar-thumb { background: #FF6B6B; border-radius: 10px; }
+        
+        .theory-title { font-size: 28px; font-weight: bold; background: linear-gradient(135deg, #FF6B6B, #4ECDC4); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 25px; text-align: center; }
+        .theory-block { margin-bottom: 35px; border-left: 5px solid #FFE66D; padding-left: 25px; background: rgba(255,249,240,0.5); border-radius: 0 20px 20px 0; padding: 20px 20px 20px 25px; }
+        .theory-block h3 { font-size: 22px; color: #FF6B6B; margin-bottom: 15px; }
+        .theory-block h4 { font-size: 18px; color: #4ECDC4; margin: 15px 0 10px; }
+        .theory-block p { font-size: 15px; color: #2d3748; line-height: 1.6; margin-bottom: 10px; }
+        .theory-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        .theory-table th, .theory-table td { border: 1px solid #FFE0A3; padding: 10px; text-align: left; background: white; }
+        .theory-table th { background: #FFE66D; }
+        hr { margin: 20px 0; border: 1px dashed #FFE66D; }
+        
+        .uz-analog { margin-top: 25px; padding-top: 20px; border-top: 3px solid #FF6B6B; background: rgba(255,241,184,0.2); border-radius: 16px; padding: 20px; }
+        .uz-analog-title { font-size: 18px; font-weight: bold; color: #FF6B6B; margin-bottom: 15px; text-align: center; }
+        
+        .doc-header-example {
+            background: #f8f9fa;
+            border: 1px dashed #FF6B6B;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 16px;
+            text-align: right;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .doc-body-example {
+            background: #f8f9fa;
+            border: 1px dashed #4ECDC4;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 16px;
+            font-family: monospace;
+        }
+        
+        .toggle-theory { display: block; width: 240px; margin: 0 auto 20px; padding: 10px 20px; background: rgba(255,255,255,0.3); border: 1px solid white; border-radius: 40px; color: white; cursor: pointer; text-align: center; font-size: 14px; font-weight: bold; transition: all 0.3s; }
+        .toggle-theory:hover { background: rgba(255,255,255,0.5); transform: scale(1.02); }
+        .hidden { display: none; }
+        
+        .section-badge { display: inline-block; background: #FFE66D; color: #2d3748; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 15px; }
+        .question-card { background: rgba(255, 255, 255, 0.95); border-radius: 28px; padding: 28px; margin-bottom: 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); transition: all 0.3s ease; }
+        .question-card:hover { transform: translateY(-5px); background: white; }
+        .question-text { font-size: 20px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .question-number { background: linear-gradient(135deg, #FF6B6B, #FFE66D); display: inline-flex; width: 40px; height: 40px; border-radius: 50%; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        .highlight-word { background: #FFE66D; color: #2d3748; padding: 2px 8px; border-radius: 20px; display: inline-block; font-weight: bold; }
+        .term { background: #4ECDC4; color: white; padding: 2px 8px; border-radius: 20px; display: inline-block; font-weight: bold; font-size: 13px; margin-right: 5px; }
+        .hint-ru { font-size: 13px; color: #6c757d; margin-bottom: 5px; }
+        .hint-uz { font-size: 13px; color: #6c757d; font-style: italic; margin-bottom: 18px; border-left: 3px solid #FFE66D; padding-left: 12px; }
+        .options { display: flex; flex-direction: column; gap: 14px; }
+        .option { display: flex; align-items: center; gap: 15px; padding: 14px 18px; background: #FFF9F0; border-radius: 60px; cursor: pointer; transition: all 0.25s; border: 2px solid #FFE0A3; }
+        .option:hover { background: #FFF2DF; border-color: #FFB347; transform: translateX(8px); }
+        .option input { width: 22px; height: 22px; cursor: pointer; accent-color: #FF6B6B; }
+        .option label { font-size: 16px; color: #2d3748; cursor: pointer; flex: 1; font-weight: 500; }
+        .option .uz-answer { font-size: 12px; color: #6c757d; margin-left: 8px; font-style: italic; }
+        .result-btn { display: block; width: 100%; padding: 18px; background: linear-gradient(135deg, #FF6B6B, #FFE66D, #4ECDC4); background-size: 200% auto; color: #2d3748; border: none; border-radius: 60px; font-size: 22px; font-weight: bold; cursor: pointer; margin-top: 20px; transition: all 0.3s; }
+        .result-btn:hover { transform: scale(1.02); background-position: right center; }
+        .btn-hint { display: block; text-align: center; font-size: 13px; color: rgba(45, 55, 72, 0.7); margin-top: 8px; font-style: italic; }
+        .result-card { background: linear-gradient(135deg, #FFF9F0, #FFFFFF); border-radius: 40px; padding: 35px; margin-top: 35px; text-align: center; display: none; border: 3px solid #FFE66D; }
+        .score { font-size: 64px; font-weight: 800; background: linear-gradient(135deg, #FF6B6B, #4ECDC4); -webkit-background-clip: text; background-clip: text; color: transparent; margin: 20px 0; }
+        .feedback { font-size: 18px; color: #4a5568; margin-top: 15px; line-height: 1.5; }
+        .reset-btn { background: linear-gradient(135deg, #4ECDC4, #FF6B6B); color: white; }
+        .footer { text-align: center; margin-top: 40px; color: white; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 50px; }
+        .progress { background: rgba(255,255,255,0.4); border-radius: 30px; height: 14px; margin-bottom: 25px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, #FFE66D, #FF6B6B, #4ECDC4); width: 0%; height: 100%; border-radius: 30px; transition: width 0.3s; }
+        .warning-text { color: #FF6B6B; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🇷🇺✨ Русский язык — легко! ✨🇺🇿</h1>
+        <p>Учим правила — говорим правильно! 📖✨</p>
+        <div class="uz-tagline">🇺🇿 Rus tilini o‘rganamiz — to‘g‘ri gapiramiz!</div>
+    </div>
+
+    <div class="toggle-theory" id="toggleTheoryBtn">📖 Скрыть теорию / Yashirish</div>
+
+    <div id="theorySection" class="theory-section">
+        
+        <!-- ========== 1. СУЩЕСТВИТЕЛЬНЫЕ (ПАДЕЖИ + СКЛОНЕНИЯ) ========== -->
+        <div class="theory-block">
+            <h3>📌 1. <span class="term">Падежи</span> и <span class="term">склонения</span> существительных / Otlarning <span class="term">kelishiklari</span> va <span class="term">turlanishi</span></h3>
+            <p>В русском языке <span class="highlight-word">6 падежей</span>. Существительные делятся на <span class="highlight-word">3 склонения</span>.</p>
+            
+            <h4>📖 Таблица падежей (Kelishiklar jadvali)</h4>
+            <table class="theory-table">
+                <thead><tr><th>Падеж</th><th>Вопрос</th><th><span class="term">Предлог</span></th><th>Пример</th></tr></thead>
+                <tbody>
+                    <tr><td>Именительный (Bosh)</td><td>кто? что?</td><td>-</td><td><strong>стол</strong>, <strong>книга</strong>, <strong>окно</strong></td></tr>
+                    <tr><td>Родительный (Qaratqich)</td><td>кого? чего?</td><td><span class="highlight-word">у, без, для, от, до</span></td><td>нет <strong>стола</strong>, нет <strong>книги</strong></td></tr>
+                    <tr><td>Дательный (Jo'nalish)</td><td>кому? чему?</td><td><span class="highlight-word">к, по</span></td><td>подойти к <strong>столу</strong>, к <strong>книге</strong></td></tr>
+                    <tr><td>Винительный (Tushum)</td><td>кого? что?</td><td><span class="highlight-word">в, на, за, через</span></td><td>вижу <strong>стол</strong>, вижу <strong>книгу</strong></td></tr>
+                    <tr><td>Творительный (O'rin-payt)</td><td>кем? чем?</td><td><span class="highlight-word">с, за, под, над</span></td><td>горжусь <strong>столом</strong>, <strong>книгой</strong></td></tr>
+                    <tr><td>Предложный (Chiqish)</td><td>о ком? о чём?</td><td><span class="highlight-word">о, в, на, при</span></td><td>думаю о <strong>столе</strong>, о <strong>книге</strong></td></tr>
+                </tbody>
+            </table>
+            
+            <h4>📖 Три <span class="term">склонения</span> существительных (Uch <span class="term">turlanish</span>)</h4>
+            <table class="theory-table">
+                <thead><tr><th>Склонение</th><th>Род</th><th><span class="term">Окончание</span> в им.п.</th><th>Примеры</th><th>Пример в род.п.</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>1 склонение</strong></td><td>женский, мужской</td><td><span class="highlight-word">-а, -я</span></td><td>мам<strong>а</strong>, пап<strong>а</strong>, земл<strong>я</strong></td><td>нет мам<strong>ы</strong>, нет пап<strong>ы</strong></td></tr>
+                    <tr><td><strong>2 склонение</strong></td><td>мужской, средний</td><td><span class="highlight-word">∅, -о, -е</span></td><td>стол<strong>∅</strong>, кон<strong>ь</strong>, окн<strong>о</strong>, мор<strong>е</strong></td><td>нет стол<strong>а</strong>, нет окн<strong>а</strong></td></tr>
+                    <tr><td><strong>3 склонение</strong></td><td>женский</td><td><span class="highlight-word">∅ (ь)</span></td><td>ноч<strong>ь</strong>, доч<strong>ь</strong>, мыш<strong>ь</strong></td><td>нет ноч<strong>и</strong>, нет дочер<strong>и</strong></td></tr>
+                </tbody>
+            </table>
+            <p><span class="highlight-word">💡 Запомните:</span> Чтобы определить <span class="term">падеж</span>, задайте вопрос и посмотрите на <span class="term">предлог</span>!</p>
+            
+            <div class="uz-analog">
+                <div class="uz-analog-title">🇺🇿 Kelishiklar va turlanish (o‘zbekcha)</div>
+                <p>Rus tilida <span class="highlight-word">6 ta kelishik</span> va <span class="highlight-word">3 ta turlanish</span> mavjud.</p>
+                <table class="theory-table">
+                    <thead><tr><th>Kelishik</th><th>Savol</th><th><span class="term">Old ko‘makchi</span></th><th>Misol</th></tr></thead>
+                    <tbody>
+                        <tr><td>Bosh</td><td>kim? nima?</td><td>-</td><td><strong>stol</strong>, <strong>kitob</strong></td></tr>
+                        <tr><td>Qaratqich</td><td>kimning? nimaning?</td><td><span class="highlight-word">u, bez, dlya, ot, do</span></td><td><strong>stolning</strong> yo‘q, <strong>kitobning</strong> yo‘q</td></tr>
+                        <tr><td>Jo'nalish</td><td>kimga? nimaga?</td><td><span class="highlight-word">k, po</span></td><td><strong>stolga</strong> yaqinlash, <strong>kitobga</strong> yaqinlash</td></tr>
+                        <tr><td>Tushum</td><td>kimni? nimani?</td><td><span class="highlight-word">v, na, za, cherez</span></td><td><strong>stolni</strong> ko‘raman, <strong>kitobni</strong> ko‘raman</td></tr>
+                        <tr><td>O'rin-payt</td><td>kim bilan? nima bilan?</td><td><span class="highlight-word">s, za, pod, nad</span></td><td><strong>stol bilan</strong> faxrlanaman</td></tr>
+                        <tr><td>Chiqish</td><td>kim haqida? nima haqida?</td><td><span class="highlight-word">o, v, na, pri</span></td><td><strong>stol haqida</strong> o‘ylayman</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- ========== 2. ГЛАГОЛЫ ДВИЖЕНИЯ ========== -->
+        <div class="theory-block">
+            <h3>📌 2. <span class="term">Глаголы движения</span> / <span class="term">Harakat fe'llari</span></h3>
+            <p>В русском языке есть пары глаголов движения. Главное различие: <span class="highlight-word">однократное</span> (сейчас, в одном направлении) vs <span class="highlight-word">многократное</span> (регулярно, туда-обратно).</p>
+            
+            <h4>🚶‍♂️ Пешком (piyoda):</h4>
+            <p><span class="highlight-word">ИДТИ</span> — <strong>однократное</strong> (сейчас, в одну сторону)<br>
+            <em>Сейчас я <u>иду</u> в университет.</em> (прямо сейчас)<br>
+            <em>Куда ты <u>идёшь</u>?</em></p>
+            <p><span class="highlight-word">ХОДИТЬ</span> — <strong>многократное</strong> (регулярно, туда-обратно)<br>
+            <em>Я каждый день <u>хожу</u> в университет.</em> (регулярно)<br>
+            <em>Она <u>ходит</u> в спортзал по вторникам.</em></p>
+            
+            <h4>🚗 На транспорте (transportda):</h4>
+            <p><span class="highlight-word">ЕХАТЬ</span> — <strong>однократное</strong> (сейчас, в одну сторону)<br>
+            <em>Я <u>еду</u> в Москву на поезде.</em><br>
+            <em>Куда ты <u>едешь</u>?</em></p>
+            <p><span class="highlight-word">ЕЗДИТЬ</span> — <strong>многократное</strong> (регулярно, туда-обратно)<br>
+            <em>Я часто <u>езжу</u> в Москву.</em><br>
+            <em>Летом мы <u>ездим</u> на море.</em></p>
+            
+            <div class="uz-analog">
+                <div class="uz-analog-title">🇺🇿 Harakat fe'llari (o‘zbekcha)</div>
+                <p>Rus tilida harakat fe'llari juftlikda qo'llaniladi. Asosiy farq: <span class="highlight-word">bir martalik</span> (hozir, bir yo'nalishda) vs <span class="highlight-word">ko'p martalik</span> (muntazam, u yerga va orqaga).</p>
+                
+                <h4>🚶‍♂️ Piyoda:</h4>
+                <p><span class="highlight-word">ИДТИ (ketmoq)</span> — <strong>bir martalik</strong> (hozir, bir tomonga)<br>
+                <em>Hozir men <u>ketyapman</u> universitetga.</em> (hozir)<br>
+                <em>Qayoqqa <u>ketyapsan</u>?</em></p>
+                <p><span class="highlight-word">ХОДИТЬ (yurmoq/bormoq)</span> — <strong>ko'p martalik</strong> (muntazam, u yerga va orqaga)<br>
+                <em>Men har kuni <u>boraman</u> universitetga.</em> (muntazam)<br>
+                <em>U seshanba kunlari <u>boradi</u> sport zaliga.</em></p>
+                
+                <h4>🚗 Transportda:</h4>
+                <p><span class="highlight-word">ЕХАТЬ (ketmoq)</span> — <strong>bir martalik</strong> (hozir, bir tomonga)<br>
+                <em>Men poyezdda <u>ketyapman</u> Moskvaga.</em><br>
+                <em>Qayoqqa <u>ketyapsan</u>?</em></p>
+                <p><span class="highlight-word">ЕЗДИТЬ (bormoq)</span> — <strong>ko'p martalik</strong> (muntazam, u yerga va orqaga)<br>
+                <em>Men tez-tez <u>boraman</u> Moskvaga.</em><br>
+                <em>Yozda biz <u>boramiz</u> dengizga.</em></p>
+            </div>
+        </div>
+        
+        <!-- ========== 3. МЕСТОИМЕНИЯ ========== -->
+        <div class="theory-block">
+            <h3>📌 3. <span class="term">Местоимения</span> / <span class="term">Olmoshlar</span></h3>
+            <p>Личные местоимения в разных <span class="term">падежах</span>:</p>
+            <table class="theory-table">
+                <thead><tr><th>Падеж</th><th>Я</th><th>Ты</th><th>Он/Она</th><th>Мы</th><th>Вы</th><th>Они</th></tr></thead>
+                <tbody>
+                    <tr><td>Именительный</td><td>я</td><td>ты</td><td>он/она</td><td>мы</td><td>вы</td><td>они</td></tr>
+                    <tr><td>Родительный</td><td>меня</td><td>тебя</td><td>его/её</td><td>нас</td><td>вас</td><td>их</td></tr>
+                    <tr><td>Дательный</td><td>мне</td><td>тебе</td><td>ему/ей</td><td>нам</td><td>вам</td><td>им</td></tr>
+                    <tr><td>Винительный</td><td>меня</td><td>тебя</td><td>его/её</td><td>нас</td><td>вас</td><td>их</td></tr>
+                    <tr><td>Творительный</td><td>мной</td><td>тобой</td><td>им/ей</td><td>нами</td><td>вами</td><td>ими</td></tr>
+                    <tr><td>Предложный</td><td>обо мне</td><td>о тебе</td><td>о нём/о ней</td><td>о нас</td><td>о вас</td><td>о них</td></tr>
+                </tbody>
+            </table>
+            <p><span class="highlight-word">Важные конструкции:</span> <em>Мне нравится</em> | <em>У меня есть</em> | <em>Мой, моя, моё</em></p>
+            
+            <div class="uz-analog">
+                <div class="uz-analog-title">🇺🇿 Olmoshlar (o‘zbekcha)</div>
+                <table class="theory-table">
+                    <thead><tr><th>Kelishik</th><th>Men</th><th>Sen</th><th>U</th><th>Biz</th><th>Siz</th><th>Ular</th></tr></thead>
+                    <tbody>
+                        <tr><td>Bosh</td><td>men</td><td>sen</td><td>u</td><td>biz</td><td>siz</td><td>ular</td></tr>
+                        <tr><td>Qaratqich</td><td>mening</td><td>senning</td><td>uning</td><td>bizning</td><td>sizning</td><td>ularning</td></tr>
+                        <tr><td>Jo'nalish</td><td>menga</td><td>senga</td><td>unga</td><td>bizga</td><td>sizga</td><td>ularga</td></tr>
+                        <tr><td>Tushum</td><td>meni</td><td>seni</td><td>uni</td><td>bizni</td><td>sizni</td><td>ularni</td></tr>
+                        <tr><td>O'rin-payt</td><td>menda</td><td>senda</td><td>unda</td><td>bizda</td><td>sizda</td><td>ularda</td></tr>
+                        <tr><td>Chiqish</td><td>mendan</td><td>sendan</td><td>undan</td><td>bizdan</td><td>sizdan</td><td>ulardan</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- ========== 4. ДОКУМЕНТАЦИЯ (ЗАЯВЛЕНИЯ + ОБЪЯСНИТЕЛЬНЫЕ) ========== -->
+        <div class="theory-block">
+            <h3>📌 4. <span class="term">Документация</span> / <span class="term">Hujjatlar</span></h3>
+            
+            <h4>📄 Заявление (Ariza)</h4>
+            <p><strong>Шапка заявления (правый верхний угол):</strong></p>
+            <div class="doc-header-example">
+                <div>Директору УК</div>
+                <div>Иванову И.И.</div>
+                <div>от студента группы ФК-22</div>
+                <div>Петрова П.П.</div>
+            </div>
+            
+            <p><strong>Основная часть:</strong></p>
+            <div class="doc-body-example">
+                <div><strong>Заявление.</strong></div>
+                <div><span class="highlight-word">Прошу</span> <u>перевести меня на другую специальность</u>.</div>
+                <div style="margin-top: 20px;">24.03.2025 ________________ (подпись)</div>
+            </div>
+            
+            <h4>📄 Объяснительная записка (Izoh xati)</h4>
+            <p><strong>Шапка (правый верхний угол):</strong></p>
+            <div class="doc-header-example">
+                <div>Директору УК</div>
+                <div>Смирнову А.А.</div>
+                <div>от студента группы ФК-22</div>
+                <div>Петрова П.П.</div>
+            </div>
+            <p><strong>Основная часть:</strong></p>
+            <div class="doc-body-example">
+                <div><strong>Объяснительная записка.</strong></div>
+                <div>Я, Петров П.П., пропустил занятие <u>20.03.2025</u> по причине <u>болезни</u>.</div>
+                <div style="margin-top: 20px;">24.03.2025 ________________ (подпись)</div>
+            </div>
+            
+            <p><span class="highlight-word">Главные правила:</span><br>
+            • Слово <strong>«Прошу»</strong> — обязательно в заявлении<br>
+            • Слово <strong>«Объяснительная записка»</strong> — в объяснительной<br>
+            • <span class="term">Дата</span> ставится слева внизу или вверху<br>
+            • После названия документа пишется суть</p>
+            
+            <div class="uz-analog">
+                <div class="uz-analog-title">🇺🇿 Hujjatlar (o‘zbekcha)</div>
+                
+                <h4>📄 Ariza</h4>
+                <p><strong>Ariza sarlavhasi (yuqori o‘ng burchak):</strong></p>
+                <div class="doc-header-example">
+                    <div>UK Direktori</div>
+                    <div>Ivanov I.I.ga</div>
+                    <div>FK-22 guruh talabasi</div>
+                    <div>Petrov P.P.dan</div>
+                </div>
+                <p><strong>Asosiy qism:</strong></p>
+                <div class="doc-body-example">
+                    <div><strong>Ariza.</strong></div>
+                    <div><span class="highlight-word">Iltimos qilaman</span> <u>meni boshqa mutaxassislikka o‘tkazishingizni</u>.</div>
+                    <div style="margin-top: 20px;">24.03.2025 ________________ (imzo)</div>
+                </div>
+                
+                <h4>📄 Izoh xati</h4>
+                <p><strong>Sarlavha (yuqori o‘ng burchak):</strong></p>
+                <div class="doc-header-example">
+                    <div>UK Direktori</div>
+                    <div>Smirnov A.A.ga</div>
+                    <div>FK-22 guruh talabasi</div>
+                    <div>Petrov P.P.dan</div>
+                </div>
+                <p><strong>Asosiy qism:</strong></p>
+                <div class="doc-body-example">
+                    <div><strong>Izoh xati.</strong></div>
+                    <div>Men, Petrov P.P., <u>20.03.2025</u> kuni <u>kasallik</u> sababli darsni qoldirdim.</div>
+                    <div style="margin-top: 20px;">24.03.2025 ________________ (imzo)</div>
+                </div>
+                
+                <p><span class="highlight-word">Asosiy qoidalar:</span><br>
+                • <strong>«Iltimos qilaman»</strong> so‘zi — arizada majburiy<br>
+                • <strong>«Izoh xati»</strong> — izoh xatida<br>
+                • <span class="term">Sana</span> chap pastda yoki yuqorida qo‘yiladi<br>
+                • Hujjat nomidan keyin mazmun yoziladi</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="questionsContainer"></div>
+    <button class="result-btn" id="checkBtn">🌟 Проверить результаты! 🌟</button>
+    <div class="btn-hint">📘 Natijalarni tekshirish — Проверь свои ответы</div>
+    <div class="result-card" id="resultCard">
+        <h2>🏆 Ваш результат 🏆</h2>
+        <div class="score" id="scoreDisplay">0 / 0</div>
+        <div class="feedback"><div class="feedback-ru" id="feedbackRu"></div><div class="feedback-uz" id="feedbackUz"></div></div>
+        <button class="result-btn reset-btn" id="resetBtn">🔄 Пройти заново 🔄</button>
+        <div class="btn-hint">🔄 Qaytadan boshlash</div>
+    </div>
+    <div class="footer">💙 УК СибГИУ | Русский язык для иностранных студентов 💙</div>
+</div>
+
+<script>
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // 50 вопросов (по 10 на каждую из 5 тем)
+    const questionsData = [
+        // ========== ТЕМА 1: ПАДЕЖИ И СКЛОНЕНИЯ (10 вопросов) ==========
+        { text: "В каком <span class='term'>падеже</span> стоит слово «стол» в предложении: «Я вижу <u>стол</u>»?", hintRu: "Вопрос: вижу (кого? что?)", hintUz: "Savol: ko‘raman (kimni? nimani?)", section: "Падежи существительных", correct: "Винительный", correctUz: "Tushum", wrong: ["Именительный", "Родительный"], wrongUz: ["Bosh", "Qaratqich"] },
+        { text: "В каком <span class='term'>падеже</span> стоит слово «книге» в предложении: «Я подошёл к <u>книге</u>»?", hintRu: "Вопрос: подошёл (к кому? к чему?)", hintUz: "Savol: yaqinlashdim (kimga? nimaga?)", section: "Падежи существительных", correct: "Дательный", correctUz: "Jo'nalish", wrong: ["Предложный", "Творительный"], wrongUz: ["Chiqish", "O'rin-payt"] },
+        { text: "Определите <span class='term'>склонение</span> существительного «мама» (<span class='term'>окончание</span> -а, женский род)", hintRu: "Окончание -а, женский род", hintUz: "Tugashi -a, ayol rod", section: "Склонения", correct: "1 склонение", correctUz: "1-turlanish", wrong: ["2 склонение", "3 склонение"], wrongUz: ["2-turlanish", "3-turlanish"] },
+        { text: "Определите <span class='term'>склонение</span> существительного «окно» (<span class='term'>окончание</span> -о, средний род)", hintRu: "Окончание -о, средний род", hintUz: "Tugashi -o, o'rta rod", section: "Склонения", correct: "2 склонение", correctUz: "2-turlanish", wrong: ["1 склонение", "3 склонение"], wrongUz: ["1-turlanish", "3-turlanish"] },
+        { text: "Определите <span class='term'>склонение</span> существительного «ночь» (<span class='term'>окончание</span> ∅, мягкий знак, женский род)", hintRu: "Окончание ∅, мягкий знак, женский род", hintUz: "Tugashi ∅, yumshoq belgi, ayol rod", section: "Склонения", correct: "3 склонение", correctUz: "3-turlanish", wrong: ["1 склонение", "2 склонение"], wrongUz: ["1-turlanish", "2-turlanish"] },
+        { text: "Вставьте <span class='term'>окончание</span> в <span class='term'>родительном падеже</span>: «нет мам___»", hintRu: "1 склонение, родительный падеж", hintUz: "1-turlanish, qaratqich kelishigi", section: "Падежные окончания", correct: "ы", correctUz: "ning", wrong: ["а", "у"], wrongUz: ["ni", "ga"] },
+        { text: "Вставьте <span class='term'>окончание</span> в <span class='term'>дательном падеже</span>: «подойти к стол___»", hintRu: "2 склонение, дательный падеж", hintUz: "2-turlanish, jo'nalish kelishigi", section: "Падежные окончания", correct: "у", correctUz: "ga", wrong: ["а", "ом"], wrongUz: ["ni", "da"] },
+        { text: "Вставьте <span class='term'>окончание</span> в <span class='term'>предложном падеже</span>: «думать о книг___»", hintRu: "1 склонение, предложный падеж", hintUz: "1-turlanish, chiqish kelishigi", section: "Падежные окончания", correct: "е", correctUz: "da", wrong: ["а", "у"], wrongUz: ["ga", "ni"] },
+        { text: "Какой <span class='term'>предлог</span> используется с <span class='term'>родительным падежом</span>?", hintRu: "Предлоги: у, без, для, от, до", hintUz: "Old ko‘makchilar: u, bez, dlya, ot, do", section: "Падежи", correct: "у", correctUz: "u", wrong: ["к", "с"], wrongUz: ["k", "s"] },
+        { text: "Какой <span class='term'>предлог</span> используется с <span class='term'>дательным падежом</span>?", hintRu: "Предлоги: к, по", hintUz: "Old ko‘makchilar: k, po", section: "Падежи", correct: "к", correctUz: "k", wrong: ["у", "о"], wrongUz: ["u", "o"] },
+        
+        // ========== ТЕМА 2: ГЛАГОЛЫ ДВИЖЕНИЯ (10 вопросов) ==========
+        { text: "Выберите <span class='highlight-word'>многократный</span> глагол (регулярное действие): Я каждый день ___ в университет.", hintRu: "Подсказка: речь о регулярном действии (каждый день)", hintUz: "Maslahat: muntazam harakat haqida gap (har kuni)", section: "Глаголы движения", correct: "хожу", correctUz: "boraman", wrong: ["иду", "бегу"], wrongUz: ["ketyapman", "yuguryapman"] },
+        { text: "Выберите <span class='highlight-word'>однократный</span> глагол (сейчас): Сейчас я ___ в библиотеку.", hintRu: "Подсказка: действие происходит прямо сейчас", hintUz: "Maslahat: harakat hozir sodir bo‘lmoqda", section: "Глаголы движения", correct: "иду", correctUz: "ketyapman", wrong: ["хожу", "бегаю"], wrongUz: ["boraman", "yuguraman"] },
+        { text: "Выберите <span class='highlight-word'>однократный</span> глагол на транспорте: Я ___ в Москву на поезде.", hintRu: "Поездка на поезде, сейчас/скоро", hintUz: "Poyezdda sayohat, hozir/yaqinda", section: "Глаголы движения", correct: "еду", correctUz: "ketyapman", wrong: ["езжу", "хожу"], wrongUz: ["boraman", "yuraman"] },
+        { text: "Выберите <span class='highlight-word'>многократный</span> глагол на транспорте: Я часто ___ в Москву.", hintRu: "Регулярные поездки", hintUz: "Muntazam sayohatlar", section: "Глаголы движения", correct: "езжу", correctUz: "boraman", wrong: ["еду", "иду"], wrongUz: ["ketyapman", "yuraman"] },
+        { text: "Выберите инфинитив для движения пешком: Он любит ___ пешком.", hintRu: "Начальная форма глагола", hintUz: "Fe'lning boshlang'ich shakli", section: "Глаголы движения", correct: "ходить", correctUz: "yurish", wrong: ["идти", "ехать"], wrongUz: ["ketmoq", "bormoq"] },
+        { text: "Выберите инфинитив для движения на транспорте: Он любит ___ на велосипеде.", hintRu: "Начальная форма глагола, способ передвижения", hintUz: "Fe'lning boshlang'ich shakli, harakatlanish usuli", section: "Глаголы движения", correct: "ездить", correctUz: "bormoq", wrong: ["ехать", "ходить"], wrongUz: ["ketmoq", "yurish"] },
+        { text: "Выберите <span class='highlight-word'>многократный</span> глагол: Они часто ___ в парк по воскресеньям.", hintRu: "Регулярное действие, пешком", hintUz: "Muntazam harakat, piyoda", section: "Глаголы движения", correct: "ходят", correctUz: "boradilar", wrong: ["идут", "едут"], wrongUz: ["ketyaptilar", "boryaptilar"] },
+        { text: "Выберите <span class='highlight-word'>однократный</span> глагол: Посмотри! Он ___ к нам!", hintRu: "Сейчас, в данный момент", hintUz: "Hozir, ayni damda", section: "Глаголы движения", correct: "идёт", correctUz: "ketyapti", wrong: ["ходит", "ездит"], wrongUz: ["boradi", "yuradi"] },
+        { text: "Выберите правильную форму: Завтра мы ___ в Санкт-Петербург.", hintRu: "Будущее время, поездка", hintUz: "Kelasi zamon, sayohat", section: "Глаголы движения", correct: "поедем", correctUz: "boramiz", wrong: ["пойдём", "полетим"], wrongUz: ["piyoda boramiz", "uchamiz"] },
+        { text: "Выберите правильную форму: Вчера я ___ в библиотеку и взял книгу.", hintRu: "Прошедшее время, однократное", hintUz: "O‘tgan zamon, bir martalik", section: "Глаголы движения", correct: "ходил", correctUz: "bordim", wrong: ["шёл", "ехал"], wrongUz: ["ketdim", "bordim"] },
+        
+        // ========== ТЕМА 3: МЕСТОИМЕНИЯ (10 вопросов) ==========
+        { text: "Выберите правильное <span class='term'>местоимение</span>: ___ нравится русский язык.", hintRu: "Кому нравится?", hintUz: "Kimga yoqadi?", section: "Местоимения", correct: "Мне", correctUz: "Menga", wrong: ["Я", "Меня"], wrongUz: ["Men", "Meni"] },
+        { text: "Выберите правильное <span class='term'>местоимение</span>: У ___ есть словарь.", hintRu: "У кого есть?", hintUz: "Kimda bor?", section: "Местоимения", correct: "меня", correctUz: "menda", wrong: ["мне", "я"], wrongUz: ["menga", "men"] },
+        { text: "Выберите правильное <span class='term'>местоимение</span>: Я пишу письмо ___ .", hintRu: "Кому пишу?", hintUz: "Kimga yozyapman?", section: "Местоимения", correct: "ей", correctUz: "unga", wrong: ["её", "она"], wrongUz: ["uni", "u"] },
+        { text: "Выберите правильное <span class='term'>местоимение</span>: Я горжусь ___ .", hintRu: "Кем горжусь?", hintUz: "Kim bilan faxrlanaman?", section: "Местоимения", correct: "тобой", correctUz: "sen bilan", wrong: ["тебя", "тебе"], wrongUz: ["seni", "senga"] },
+        { text: "Выберите правильное <span class='term'>местоимение</span>: Он думает о ___ .", hintRu: "О ком думает?", hintUz: "Kim haqida o‘ylaydi?", section: "Местоимения", correct: "нас", correctUz: "biz haqimizda", wrong: ["мы", "нам"], wrongUz: ["biz", "bizga"] },
+        { text: "Выберите правильное притяжательное <span class='term'>местоимение</span>: Это ___ книга.", hintRu: "Чья книга?", hintUz: "Kimning kitobi?", section: "Местоимения", correct: "моя", correctUz: "mening", wrong: ["мой", "моё"], wrongUz: ["men", "meni"] },
+        { text: "Выберите правильное притяжательное <span class='term'>местоимение</span>: Я люблю ___ университет.", hintRu: "Чей университет?", hintUz: "Kimning universiteti?", section: "Местоимения", correct: "мой", correctUz: "mening", wrong: ["моя", "моё"], wrongUz: ["men", "meni"] },
+        { text: "Выберите правильное <span class='term'>местоимение</span>: Дайте ___ пожалуйста эту книгу.", hintRu: "Кому дайте?", hintUz: "Kimga bering?", section: "Местоимения", correct: "мне", correctUz: "menga", wrong: ["меня", "я"], wrongUz: ["meni", "men"] },
+        { text: "Выберите правильное <span class='term'>местоимение</span>: Я вижу ___ в парке.", hintRu: "Кого вижу?", hintUz: "Kimni ko‘ryapman?", section: "Местоимения", correct: "их", correctUz: "ularni", wrong: ["они", "им"], wrongUz: ["ular", "ularga"] },
+        { text: "Выберите правильное <span class='term'>местоимение</span>: ___ нужно заполнить анкету.", hintRu: "Кому нужно?", hintUz: "Kimga kerak?", section: "Местоимения", correct: "Мне", correctUz: "Menga", wrong: ["Я", "Меня"], wrongUz: ["Men", "Meni"] },
+        
+        // ========== ТЕМА 4: ДОКУМЕНТАЦИЯ (10 вопросов) ==========
+        { text: "Как правильно написать «шапку» заявления? <span class='term'>Кому</span>?", hintRu: "В заявлении указывают должность получателя", hintUz: "Arizada oluvchining lavozimi ko'rsatiladi", section: "Документация", correct: "Ректору СибГИУ", correctUz: "SibGIU rektoriga", wrong: ["Директору", "Заведующему"], wrongUz: ["Direktorga", "Mudirga"] },
+        { text: "Как правильно написать «шапку» заявления? <span class='term'>От кого</span>?", hintRu: "Указывается статус отправителя", hintUz: "Jo'natuvchining maqomi ko'rsatiladi", section: "Документация", correct: "от студента", correctUz: "talabadan", wrong: ["от гражданина", "от слушателя"], wrongUz: ["fuqarodan", "tinglovchidan"] },
+        { text: "Какое слово обязательно в <span class='term'>заявлении</span>?", hintRu: "Это слово выражает просьбу", hintUz: "Bu so'z iltimosni ifodalaydi", section: "Документация", correct: "Прошу", correctUz: "Iltimos qilaman", wrong: ["Даю", "Разрешите"], wrongUz: ["Ruxsat eting", "Beraman"] },
+        { text: "Что указывают после слова «заявление»?", hintRu: "То, о чём просит студент", hintUz: "Talaba nima so'rayotgani", section: "Документация", correct: "суть просьбы", correctUz: "iltimos mazmuni", wrong: ["дату", "подпись"], wrongUz: ["sana", "imzo"] },
+        { text: "Где ставится <span class='term'>дата</span> в заявлении?", hintRu: "В каком углу обычно ставят дату", hintUz: "Sana odatda qaysi burchakda qo'yiladi", section: "Документация", correct: "слева вверху или внизу", correctUz: "yuqori chapda yoki pastda", wrong: ["справа вверху", "в центре"], wrongUz: ["yuqori o‘ngda", "markazda"] },
+        { text: "Что такое <span class='term'>объяснительная записка</span>?", hintRu: "Документ, объясняющий причину", hintUz: "Sababni tushuntiruvchi hujjat", section: "Документация", correct: "документ о причине пропуска", correctUz: "qoldirish sababi haqida hujjat", wrong: ["заявление о переводе", "расписка"], wrongUz: ["o‘tish haqida ariza", "tilxat"] },
+        { text: "Как начинается <span class='term'>объяснительная записка</span>?", hintRu: "Название документа", hintUz: "Hujjat nomi", section: "Документация", correct: "Объяснительная записка", correctUz: "Izoh xati", wrong: ["Заявление", "Расписка"], wrongUz: ["Ariza", "Tilxat"] },
+        { text: "Куда ставится <span class='term'>подпись</span> в заявлении?", hintRu: "Где обычно подписывают", hintUz: "Odatda qayerda imzo qo‘yiladi", section: "Документация", correct: "справа внизу", correctUz: "pastki o‘ngda", wrong: ["слева вверху", "в центре"], wrongUz: ["yuqori chapda", "markazda"] },
+        { text: "Что должно быть указано в <span class='term'>объяснительной записке</span>?", hintRu: "Причина и дата пропуска", hintUz: "Sabab va qoldirilgan sana", section: "Документация", correct: "причина и дата", correctUz: "sabab va sana", wrong: ["оценка", "адрес"], wrongUz: ["baho", "manzil"] },
+        { text: "Какой документ пишут, когда <span class='term'>просят</span> о чём-то?", hintRu: "Документ с просьбой", hintUz: "Iltimos bilan hujjat", section: "Документация", correct: "заявление", correctUz: "ariza", wrong: ["объяснительная", "расписка"], wrongUz: ["izoh xati", "tilxat"] },
+        
+        // ========== ТЕМА 5: ПАДЕЖНЫЕ ОКОНЧАНИЯ (10 вопросов) ==========
+        { text: "Выберите правильное <span class='term'>окончание</span>: Я люблю мо___ университет.", hintRu: "Винительный падеж, мужской род", hintUz: "Tushum kelishigi, erkak rod", section: "Падежные окончания", correct: "й", correctUz: "ni", wrong: ["е", "у"], wrongUz: ["ga", "da"] },
+        { text: "Выберите правильное <span class='term'>окончание</span>: Мы гордимся наш___ группой.", hintRu: "Творительный падеж, женский род", hintUz: "O'rin-payt kelishigi, ayol rod", section: "Падежные окончания", correct: "ей", correctUz: "bilan", wrong: ["ую", "ой"], wrongUz: ["ni", "ga"] },
+        { text: "Выберите правильное <span class='term'>окончание</span>: Я учусь в нов___ университете.", hintRu: "Предложный падеж, мужской род", hintUz: "Chiqish kelishigi, erkak rod", section: "Падежные окончания", correct: "ом", correctUz: "da", wrong: ["ым", "ем"], wrongUz: ["ga", "ni"] },
+        { text: "Выберите правильное <span class='term'>окончание</span>: У меня нет нов___ телефона.", hintRu: "Родительный падеж, мужской род", hintUz: "Qaratqich kelishigi, erkak rod", section: "Падежные окончания", correct: "ого", correctUz: "ning", wrong: ["ому", "ым"], wrongUz: ["ga", "ni"] },
+        { text: "Выберите правильное <span class='term'>окончание</span>: Я пишу хорош___ другу.", hintRu: "Дательный падеж, мужской род", hintUz: "Jo'nalish kelishigi, erkak rod", section: "Падежные окончания", correct: "ему", correctUz: "ga", wrong: ["его", "им"], wrongUz: ["ni", "da"] },
+        { text: "Выберите правильное <span class='term'>окончание</span>: Я вижу красив___ девушку.", hintRu: "Винительный падеж, женский род", hintUz: "Tushum kelishigi, ayol rod", section: "Падежные окончания", correct: "ую", correctUz: "ni", wrong: ["ая", "ой"], wrongUz: ["ga", "da"] },
+        { text: "Выберите правильное <span class='term'>окончание</span>: Я горжусь хорош___ результатом.", hintRu: "Творительный падеж, мужской род", hintUz: "O'rin-payt kelishigi, erkak rod", section: "Падежные окончания", correct: "им", correctUz: "bilan", wrong: ["ым", "ем"], wrongUz: ["ga", "ni"] },
+        { text: "Выберите правильное <span class='term'>окончание</span>: Мы говорили о нов___ фильме.", hintRu: "Предложный падеж, мужской род", hintUz: "Chiqish kelishigi, erkak rod", section: "Падежные окончания", correct: "ом", correctUz: "da", wrong: ["ым", "ем"], wrongUz: ["ga", "ni"] },
+        { text: "Выберите правильное <span class='term'>окончание</span>: У неё нет син___ платья.", hintRu: "Родительный падеж, средний род", hintUz: "Qaratqich kelishigi, o'rta rod", section: "Падежные окончания", correct: "его", correctUz: "ning", wrong: ["ему", "им"], wrongUz: ["ga", "ni"] },
+        { text: "Выберите правильное <span class='term'>окончание</span>: Я доволен сво___ работой.", hintRu: "Творительный падеж, женский род", hintUz: "O'rin-payt kelishigi, ayol rod", section: "Падежные окончания", correct: "ей", correctUz: "bilan", wrong: ["ую", "ой"], wrongUz: ["ni", "ga"] }
+    ];
+
+    let questions = [];
+    questionsData.forEach(item => {
+        let allOptions = [
+            { text: item.correct, uz: item.correctUz },
+            { text: item.wrong[0], uz: item.wrongUz[0] },
+            { text: item.wrong[1], uz: item.wrongUz[1] }
+        ];
+        allOptions = shuffleArray(allOptions);
+        const correctIndex = allOptions.findIndex(opt => opt.text === item.correct);
+        questions.push({
+            text: item.text, hintRu: item.hintRu, hintUz: item.hintUz, section: item.section,
+            options: allOptions, correct: correctIndex
+        });
+    });
+
+    let userAnswers = new Array(questions.length).fill(null);
+    function updateProgress() {
+        let answered = userAnswers.filter(a => a !== null).length;
+        document.getElementById('progressFill').style.width = (answered / questions.length) * 100 + '%';
+    }
+    
+    function renderQuestions() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+        questions.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.innerHTML = `<div class="question-text"><span class="question-number">${idx+1}</span> ${q.text}</div>
+                <div class="section-badge">📚 ${q.section}</div>
+                <div class="hint-ru">📘 ${q.hintRu}</div>
+                <div class="hint-uz">🇺🇿 ${q.hintUz}</div>
+                <div class="options" id="options-${idx}"></div>`;
+            const optionsDiv = card.querySelector(`#options-${idx}`);
+            q.options.forEach((opt, optIdx) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'option';
+                optDiv.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}" id="q${idx}_${optIdx}" ${userAnswers[idx] === optIdx ? 'checked' : ''}>
+                    <label for="q${idx}_${optIdx}">${opt.text} <span class="uz-answer">(${opt.uz})</span></label>`;
+                optDiv.querySelector('input').addEventListener('change', (e) => {
+                    if (e.target.checked) { userAnswers[idx] = optIdx; updateProgress(); }
+                });
+                optionsDiv.appendChild(optDiv);
+            });
+            container.appendChild(card);
+        });
+        updateProgress();
+    }
+    
+    function calculateScore() {
+        let correct = 0;
+        for (let i = 0; i < questions.length; i++) if (userAnswers[i] === questions[i].correct) correct++;
+        return { correct, total: questions.length };
+    }
+    
+    function showResults() {
+        let { correct, total } = calculateScore();
+        let percent = Math.round((correct / total) * 100);
+        document.getElementById('scoreDisplay').textContent = `${correct} / ${total}`;
+        let ru = '', uz = '';
+        if (percent === 100) { ru = '🎉✨ Отлично! Ты отлично знаешь русский язык! ✨🎉'; uz = '🎉✨ Ajoyib! Rus tilini juda yaxshi bilasiz! ✨🎉'; }
+        else if (percent >= 80) { ru = '🔥 Хороший результат! Повтори ещё немного! 🔥'; uz = '🔥 Yaxshi natija! Bir oz takrorlang! 🔥'; }
+        else if (percent >= 60) { ru = '📚 Неплохо! Поработай над ошибками. 💪'; uz = '📚 Yomon emas! Xatolar ustida ishlang. 💪'; }
+        else { ru = '🌟 Не сдавайся! Пройди ещё раз! 🌟'; uz = '🌟 Taslim bo‘lmang! Qaytadan o‘ting! 🌟'; }
+        document.getElementById('feedbackRu').textContent = ru;
+        document.getElementById('feedbackUz').textContent = uz;
+        document.getElementById('resultCard').style.display = 'block';
+        document.getElementById('checkBtn').style.display = 'none';
+        document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function resetQuiz() { userAnswers.fill(null); renderQuestions(); document.getElementById('resultCard').style.display = 'none'; document.getElementById('checkBtn').style.display = 'block'; }
+    
+    document.getElementById('checkBtn').addEventListener('click', () => { if (userAnswers.some(a => a === null)) alert('📢 Ответь на все 50 вопросов! / Barcha 50 savolga javob bering!'); else showResults(); });
+    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+    
+    const theory = document.getElementById('theorySection'), toggle = document.getElementById('toggleTheoryBtn');
+    toggle.addEventListener('click', () => { theory.classList.toggle('hidden'); toggle.textContent = theory.classList.contains('hidden') ? '📖 Показать теорию / Ko‘rsatish' : '📖 Скрыть теорию / Yashirish'; });
+    
+    renderQuestions();
+</script>
+</body>
+</html>
